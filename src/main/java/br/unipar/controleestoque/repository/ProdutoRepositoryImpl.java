@@ -3,10 +3,7 @@ package br.unipar.controleestoque.repository;
 import br.unipar.controleestoque.infrastructure.ConnectionFactory;
 import br.unipar.controleestoque.model.Produto;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +38,35 @@ public class ProdutoRepositoryImpl implements ProdutoRepository {
             return produtos;
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao listar produtos ", e);
+        }
+    }
+
+    @Override
+    public Produto inserirProduto(Produto novoProduto) {
+        String sql = "INSERT INTO produto (nome, descricao, estoque_atual, estoque_minimo, ativo) " +
+                "VALUES (?, ?, ?, ?, ?) ";
+
+        try (Connection conn = ConnectionFactory.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setString(1, novoProduto.getNome());
+            ps.setString(2, novoProduto.getDescricao());
+            ps.setInt(3, novoProduto.getQuantidade());
+            ps.setInt(4, novoProduto.getQuantidadeMinima());
+            ps.setBoolean(5, novoProduto.getAtivo());
+
+            ps.executeUpdate();
+
+            try(ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    novoProduto.setId(rs.getInt(1));
+                }
+            }
+
+            return novoProduto;
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao salvar produto ", e);
         }
     }
 }

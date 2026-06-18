@@ -8,4 +8,6 @@ public interface ProdutoRepository {
 
     List<Produto> listarTodos();
 
+    Produto inserirProduto(Produto novoProduto);
+
 }
